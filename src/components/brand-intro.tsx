@@ -4,10 +4,12 @@ import { usePathname } from 'next/navigation';
 import { Logo } from './shell';
 import { PartnerInvite } from './partner-invite';
 
-/** Replay on every homepage load; deep links go straight to their content. */
+/** Replay the intro on homepage loads, skipping the animation for deep links. */
 export function BrandIntro() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(true);
+  // Keep dismissal across client-side navigation, but reset it on a full reload.
+  const [inviteDismissed, setInviteDismissed] = useState(false);
   useEffect(() => {
     if (pathname !== '/') return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,7 +18,7 @@ export function BrandIntro() {
     return () => window.clearTimeout(timer);
   }, [pathname]);
   if (pathname !== '/') return null;
-  if (!visible) return <PartnerInvite />;
+  if (!visible) return <PartnerInvite autoOpen={!inviteDismissed} onDismiss={() => setInviteDismissed(true)} />;
   return <div className="brand-intro" aria-hidden="true">
     <div className="intro-curtain intro-curtain-top" /><div className="intro-curtain intro-curtain-bottom" />
     <div className="intro-composition">

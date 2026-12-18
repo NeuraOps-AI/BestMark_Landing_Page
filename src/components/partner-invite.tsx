@@ -1,25 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Arrow } from './ui';
 import { Icon } from './icon';
 import styles from './partner-invite.module.css';
 
 // The static export can stay deployed after the RSVP deadline in Hyderabad.
 const expiresAt = Date.parse('2026-12-24T00:00:00+05:30');
-const sessionKey = 'bestmark:grupe-nayan-2026:shown';
 
 function openInvitation(modal: HTMLDialogElement | null) {
-  if (!modal || Date.now() >= expiresAt) return;
+  if (!modal || modal.open || Date.now() >= expiresAt) return;
   modal.showModal();
-  try {
-    sessionStorage.setItem(sessionKey, '1');
-  } catch {
-    // The dialog still works without storage.
-  }
 }
 
-export function PartnerInvite() {
+export function PartnerInvite({ autoOpen, onDismiss }: { autoOpen: boolean; onDismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [available, setAvailable] = useState(false);
 
@@ -45,15 +39,10 @@ export function PartnerInvite() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!available || window.location.hash) return;
-    try {
-      if (sessionStorage.getItem(sessionKey)) return;
-    } catch {
-      // Private browsing can block session storage.
-    }
-    openInvitation(dialog.current);
-  }, [available]);
+  // Open before paint so the envelope only appears after dismissal.
+  useLayoutEffect(() => {
+    if (available && autoOpen) openInvitation(dialog.current);
+  }, [available, autoOpen]);
 
   if (!available) return null;
   return <>
@@ -62,6 +51,7 @@ export function PartnerInvite() {
       className={styles.dialog}
       aria-labelledby="partner-event"
       aria-describedby="partner-details"
+      onClose={onDismiss}
       onClick={event => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
