@@ -94,12 +94,12 @@ export function PartnerInvite() {
           <div className={styles.actions}>
             <a
               className={styles.link}
-              href="https://pixelhaus.asouyan.com/grupe-invite/"
+              href="https://www.google.com/maps/dir/?api=1&destination=LIOS+Experience+Centre%2C+Tukkuguda%2C+Hyderabad"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => dialog.current?.close()}
             >
-              Get your invitation <Arrow diagonal />
+              Get directions <Arrow diagonal />
             </a>
             <img className={styles.partner} src="/images/bestmark-partner.png" width="1200" height="351" alt="BestMark.in" />
             <span className={styles.deadline}>RSVP by 23 December</span>
