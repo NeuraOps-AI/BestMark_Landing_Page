@@ -5,7 +5,7 @@ import { Arrow } from './ui';
 import { Icon } from './icon';
 import styles from './partner-invite.module.css';
 
-// The static export can stay deployed after the RSVP deadline in Hyderabad.
+// Both the popup and envelope expire at midnight in Hyderabad after 23 December.
 const expiresAt = Date.parse('2026-12-24T00:00:00+05:30');
 
 function openInvitation(modal: HTMLDialogElement | null) {
@@ -92,7 +92,7 @@ export function PartnerInvite({ autoOpen, onDismiss }: { autoOpen: boolean; onDi
               Get directions <Arrow diagonal />
             </a>
             <img className={styles.partner} src="/images/bestmark-partner.png" width="1200" height="351" alt="BestMark.in" />
-            <span className={styles.deadline}>RSVP by 23 December</span>
+            <span className={styles.reminder}>Mark your calendars</span>
           </div>
         </div>
       </div>
