@@ -13,6 +13,37 @@
 }
 
 html:has(.dialog[open]) { overflow: hidden; }
+/* Leave the homepage film controls and scroll link accessible below the envelope. */
+.envelope {
+  position: fixed;
+  right: max(var(--page-gutter), env(safe-area-inset-right));
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid #e6c285;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #781d38, #48091d);
+  color: #fff5df;
+  box-shadow: 0 4px 18px #16030d40;
+}
+.envelope:hover { background: #781d38; }
+.envelope:focus-visible { outline: 3px solid #f0d098; outline-offset: 3px; }
+.dialog[open] + .envelope,
+body:has(:global(.header.menu-open)) .envelope { visibility: hidden; }
+@media (max-width: 720px) {
+  .envelope {
+    right: calc(20px + env(safe-area-inset-right));
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+  }
+  .envelope svg { width: 25px; height: 25px; }
+}
+
 .dialog {
   width: 790px;
   max-width: calc(100vw - 32px);

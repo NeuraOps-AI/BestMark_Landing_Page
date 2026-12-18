@@ -23,7 +23,8 @@ html { scroll-padding-top: calc(var(--site-header-height) + 12px); }
 .header-overlay:not(.scrolled):not(.menu-open) nav>a:after { background: #fff; }
 .cinematic-hero {
   height: 100svh;
-  min-height: 0;
+  /* Keep the film controls clear of the copy on short viewports. */
+  min-height: 530px;
   max-height: none;
   margin: 0;
   border-radius: 0;
@@ -78,7 +79,7 @@ html { scroll-padding-top: calc(var(--site-header-height) + 12px); }
   .header .brand-caption { font-size: 6px; }
   .header nav { gap: 0; }
   .header nav .nav-contact { padding: 13px 15px; }
-  .cinematic-hero { margin: 0; }
+  .cinematic-hero { margin: 0; min-height: 620px; }
   .cinema-background img, .cinema-background video { object-fit: cover; object-position: 60% center; }
   .cinema-content { top: calc(var(--site-header-height) + 40px); bottom: 128px; margin-inline: 22px; width: auto; }
   .cinema-content h1 { font-size: clamp(43px, min(12.7vw, 9svh), 68px); }

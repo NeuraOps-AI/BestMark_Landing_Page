@@ -9,51 +9,59 @@ import styles from './partner-invite.module.css';
 const expiresAt = Date.parse('2026-12-24T00:00:00+05:30');
 const sessionKey = 'bestmark:grupe-nayan-2026:shown';
 
+function openInvitation(modal: HTMLDialogElement | null) {
+  if (!modal || Date.now() >= expiresAt) return;
+  modal.showModal();
+  try {
+    sessionStorage.setItem(sessionKey, '1');
+  } catch {
+    // The dialog still works without storage.
+  }
+}
+
 export function PartnerInvite() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [available, setAvailable] = useState(false);
 
   useEffect(() => {
-    if (window.location.hash || Date.now() >= expiresAt) return;
+    const remaining = expiresAt - Date.now();
+    if (remaining <= 0) return;
+    setAvailable(true);
+
+    // Retire both the button and the dialog, including on a restored tab.
+    const checkDeadline = () => {
+      if (Date.now() >= expiresAt) {
+        dialog.current?.close();
+        setAvailable(false);
+      }
+    };
+    const timer = window.setTimeout(checkDeadline, remaining);
+    document.addEventListener('visibilitychange', checkDeadline);
+    window.addEventListener('pageshow', checkDeadline);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkDeadline);
+      window.removeEventListener('pageshow', checkDeadline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!available || window.location.hash) return;
     try {
       if (sessionStorage.getItem(sessionKey)) return;
     } catch {
       // Private browsing can block session storage.
     }
-    setVisible(true);
-  }, []);
+    openInvitation(dialog.current);
+  }, [available]);
 
-  useEffect(() => {
-    const modal = dialog.current;
-    if (!visible || !modal) return;
-    modal.showModal();
-    try {
-      sessionStorage.setItem(sessionKey, '1');
-    } catch {
-      // The dialog still works without storage.
-    }
-
-    // Also retire an open invitation at midnight or when a suspended tab resumes.
-    const checkDeadline = () => {
-      if (Date.now() >= expiresAt) modal.close();
-    };
-    const timer = window.setTimeout(checkDeadline, expiresAt - Date.now());
-    document.addEventListener('visibilitychange', checkDeadline);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', checkDeadline);
-      modal.close();
-    };
-  }, [visible]);
-
-  if (!visible) return null;
-  return (
+  if (!available) return null;
+  return <>
     <dialog
       ref={dialog}
       className={styles.dialog}
       aria-labelledby="partner-event"
       aria-describedby="partner-details"
-      onClose={() => setVisible(false)}
       onClick={event => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
@@ -99,5 +107,19 @@ export function PartnerInvite() {
         </div>
       </div>
     </dialog>
-  );
+    <button
+      type="button"
+      className={styles.envelope}
+      aria-label="Open Grupe Nayan invitation"
+      aria-haspopup="dialog"
+      title="Open invitation"
+      onClick={() => openInvitation(dialog.current)}
+    >
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2.5" y="6" width="27" height="20" rx="2.5" />
+        <path d="m3.5 7 12.5 10L28.5 7M3.5 25l9.5-10.5M28.5 25 19 14.5" />
+        <circle cx="16" cy="16" r="3.6" fill="#f0d098" stroke="#570e26" strokeWidth="1.3" />
+      </svg>
+    </button>
+  </>;
 }
