@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Logo } from './shell';
+import { PartnerInvite } from './partner-invite';
 
 /** Replay on every homepage load; deep links go straight to their content. */
 export function BrandIntro() {
@@ -14,7 +15,8 @@ export function BrandIntro() {
     const timer = window.setTimeout(() => setVisible(false), 3400);
     return () => window.clearTimeout(timer);
   }, [pathname]);
-  if (!visible || pathname !== '/') return null;
+  if (pathname !== '/') return null;
+  if (!visible) return <PartnerInvite />;
   return <div className="brand-intro" aria-hidden="true">
     <div className="intro-curtain intro-curtain-top" /><div className="intro-curtain intro-curtain-bottom" />
     <div className="intro-composition">
